@@ -18,6 +18,14 @@ const baseURL =
 
 export const auth = betterAuth({
   baseURL,
+  // The reset link's redirectTo must come from a trusted origin, or
+  // Better Auth rejects the request with "Invalid redirectURL". The app
+  // is live on both the custom subdomain and its Vercel domain, so
+  // trust both — otherwise forgot-password breaks on the subdomain.
+  trustedOrigins: [
+    "https://expense.kaunghtetzanthar.com",
+    "https://expense-tracker-dusky-nine-25.vercel.app",
+  ],
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: {
