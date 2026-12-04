@@ -1,18 +1,18 @@
-# MyFinance Native
+# MyFinance Native Android preview · 1.1.0
 
-This standalone React Native / Expo Android client uses native screens, not Capacitor, WebView, or an embedded site. It lives in `mobile/` beside the unmodified Next.js app. It uses the site's existing Better Auth session endpoints, signup OTP endpoints, and account-scoped finance APIs. It does not connect directly to Neon, alter the database schema, or migrate financial records.
+A separate React Native / Expo app with the original MyFinance mobile web app's charcoal-and-blue design: wallet identity, bottom navigation with quick add, Loans in the menu, and the bilingual sign-in card. It contains no embedded WebView. The existing web project and database are unchanged.
 
-## Scope
+## What this preview includes
 
-- Sign in with existing credentials, OTP signup, reset email request, display name, email verification, password changes, sign out.
-- Balance, six-month chart, monthly categories and loan totals; transaction CRUD with pagination and text/category/type/date filters.
-- Category CRUD, loan CRUD and payment history with payment CRUD.
-- Native Android speech recognition on demand in Burmese or English through the existing parser. Review fields before saving; language availability depends on Android's installed recognition service and permitted network access.
-- A reset link opens the existing password reset **website** from email. No WebView is embedded. Current app is online-only. It does not cache financial records or store the password/auth token in JavaScript storage.
+- Existing-account sign-in, OTP signup and resend countdown, password visibility, email verification, display name, password changes, and sign-out. Reset links still finish on the website opened from email.
+- Balance and monthly Income/Expenses/Net, spending/income category bars, and interactive daily/last-six-months cash flow charts.
+- Transaction search, category/type/date filters, editable detail sheets, native calendar inputs, and CSV share from the filtered results.
+- Categories, loan balances and payment history, transaction CRUD, and optional native speech input. Review the parsed text, date, amount, and category before saving. Burmese/English recognition depends on your device's provider.
+- Native launcher icon, focus states, accessible labeled controls, empty/loading/error states, and side-by-side installation with the old Capacitor wrapper.
 
 ## Build and run
 
-From `mobile/` (Node 22 or later; npm with the included lockfile):
+From `mobile/` (Node 22.18+ and npm with the lockfile):
 
 ```sh
 npm ci
@@ -20,13 +20,17 @@ npm run typecheck
 npm test
 npx expo prebuild --no-install --platform android
 cd android
-./gradlew :app:assembleRelease
+./gradlew --max-workers=2 -PreactNativeArchitectures=arm64-v8a :app:assembleRelease
 ```
 
-Expo SDK 54/RN 0.81.5; JDK 17; Android compile API 36, Android NDK 27.1.12297006, Gradle 8.14.3. Connect a device and use `npx expo run:android` for a development build. Expo Go is not supported because the speech module requires native code. The generated local release build uses Expo's development signing unless you configure your own secure release key. Never use the original repo's checked-in debug key for production.
+Expo SDK 54 / React Native 0.81.5; JDK 17, Android API 36, Build Tools 35.0.0 and 36.0.0, CMake 3.22.1, NDK 27.1.12297006, Gradle 8.14.3. The manual workflow builds a standalone ARM64 APK. For development with a device, use `npx expo run:android`. Expo Go cannot load the custom native speech module.
 
-The test application ID is `com.kaung.myfinance.nativepreview`, deliberately different from the Capacitor package `com.kaung.myfinance` so you can install both side by side and test without replacing the old app. Sign in again; app cookies remain isolated by Android application ID. Server-side records are retrieved by existing account after sign-in. Data stored only in the old wrapper on the device is not migrated. Do not uninstall the existing wrapper to install this preview.
+Preview package: `com.kaung.myfinance.nativepreview`, versionCode 2. The APK updates the previous React Native preview if signed with the same preview certificate. It does not replace the original Capacitor app (`com.kaung.myfinance`). Use secure release signing before any public production release; do not use the repository's old checked-in key. Android backup is disabled; overlay and broad storage permissions are blocked.
 
-Default API origin: `https://expense.kaunghtetzanthar.com`. For a separate QA deployment supply an HTTPS origin (no trailing route) in `EXPO_PUBLIC_API_URL` **at build time**, and use test credentials only. The JS client relies on the standard Android-native cookie handling for signed, HttpOnly Better Auth session cookies. No bearer plugin or auth bypass is needed. Test sign-in, force-close/reopen, sign-out/relaunch, and a single controlled transaction round-trip against QA before distributing. On web the site's CSP and cookies still apply as before; this client does not require changes to trusted origins when using the existing canonical origin.
+## Backend and privacy
 
-Never place passwords, database URLs, Better Auth secrets, signing keys, or private tokens in public Expo environment variables.
+The native client uses the existing Better Auth account and finance API at `https://expense.kaunghtetzanthar.com`. Use the same account to see server-backed records. It does not migrate data stored only on the old wrapper, connect directly to Neon, or store passwords or auth tokens in JavaScript. Keep the preview online to use it.
+
+For an independent QA deployment, supply an HTTPS origin (no path) in `EXPO_PUBLIC_API_URL` at build time. Confirm native sign-in, force-close/reopen, sign-out, controlled transaction round-trip, and device speech availability before relying on the app. No production credentials are required to compile the app.
+
+Transaction CSV data stays in the app cache until the user chooses where to share it. Older exports are cleaned up on a later export. Narrow filters before exporting more than 10,000 transactions. Keep private exports out of public storage.
