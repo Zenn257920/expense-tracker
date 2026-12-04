@@ -2,13 +2,14 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { formatDate } from "../../src/lib/format";
 import { isValidDate } from "../../src/lib/validation";
-import { getYangonDateString, toDateString } from "../../src/lib/yangon-date";
+import { toDateString } from "../../src/lib/yangon-date";
+import { yangonToday } from "./local-date";
 import { Button, Icon, IconButton, c, s } from "./ui";
 
 const dateParts = (x:string) => x.split("-").map(Number);
 const monthName = new Intl.DateTimeFormat("en-US",{month:"long",year:"numeric",timeZone:"UTC"});
 export function DateField({label,value,onChange,clearable=false}:{label:string;value:string;onChange:(x:string)=>void;clearable?:boolean}) {
-  const today=getYangonDateString();
+  const today=yangonToday();
   const [open,setOpen]=useState(false);
   const [yearMonth,setYearMonth]=useState(()=>dateParts(isValidDate(value)?value:today).slice(0,2));
   const [year,month]=yearMonth;

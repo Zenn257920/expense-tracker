@@ -4,7 +4,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from "expo-speech-recognition";
 import { formatDate, formatMoney } from "../src/lib/format";
 import { parseVoiceTransaction } from "../src/lib/parse-voice-transaction";
-import { getYangonDateString } from "../src/lib/yangon-date";
+import { yangonToday } from "./src/local-date";
 import { isValidAmount, isValidDate, isValidLoanAmount } from "../src/lib/validation";
 import type { ApiResponse, LoanApiRecord, LoanListResponse, LoanPaymentHistory, LoanPaymentRecord, TransactionListResponse } from "../src/types/api";
 import type { Category, DashboardSummary, RecentTransaction, TransactionType } from "../src/types/dashboard";
@@ -210,7 +210,7 @@ function TransactionForm({ item, categories, close, expire, done }: {item: Recen
   const [category,setCategory] = useState(item?.categoryId??"");
   const [amount,setAmount] = useState(item?.amount??"");
   const [description,setDescription] = useState(item?.description??"");
-  const [date,setDate] = useState(item?.transactionDate.slice(0,10)??getYangonDateString());
+  const [date,setDate] = useState(item?.transactionDate.slice(0,10)??yangonToday());
   const [speechLocale,setSpeechLocale] = useState<"my-MM"|"en-US">("my-MM");
   const [listening,setListening] = useState(false);
   const [transcript,setTranscript] = useState("");
@@ -396,7 +396,7 @@ function LoanForm({item,close,done,expire}:{item:LoanApiRecord|null;close:()=>vo
   const [name,setName]=useState(item?.personName??"");
   const [amount,setAmount]=useState(item?String(item.amount):"");
   const [interest,setInterest]=useState(item?String(item.interestRate):"0");
-  const [start,setStart]=useState(item?.startDate?.slice(0,10)??getYangonDateString());
+  const [start,setStart]=useState(item?.startDate?.slice(0,10)??yangonToday());
   const [end,setEnd]=useState(item?.dueDate?.slice(0,10)??"");
   const [description,setDescription]=useState(item?.description??"");
   const {act,busy,message}=useAction(expire);
@@ -420,7 +420,7 @@ function LoanForm({item,close,done,expire}:{item:LoanApiRecord|null;close:()=>vo
 }
 function PaymentForm({loanId,item,expire,done,close}:{loanId:string;item:LoanPaymentRecord|null;expire:Expire;done:()=>void;close:()=>void}) {
   const [amount,setAmount]=useState(item?String(item.amount):"");
-  const [date,setDate]=useState(item?.paymentDate.slice(0,10)??getYangonDateString());
+  const [date,setDate]=useState(item?.paymentDate.slice(0,10)??yangonToday());
   const [note,setNote]=useState(item?.note??"");
   const {act,busy,message}=useAction(expire);
   return <Sheet title={item?"Edit payment":"Record payment"} close={()=>{if(!busy)close();}}>

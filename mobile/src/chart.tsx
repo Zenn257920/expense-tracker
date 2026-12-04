@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Stop, Text as SvgText } from "react-native-svg";
 import { formatCompactAmount, formatDate, formatMoney } from "../../src/lib/format";
-import { getYangonDateString } from "../../src/lib/yangon-date";
+import { yangonToday } from "./local-date";
 import type { DashboardSummary } from "../../src/types/dashboard";
 import { chartCeiling, selectTrend } from "./chart-model";
 import { Card, Chips, Glyph, Heading, IconButton, c, s } from "./ui";
@@ -11,7 +11,7 @@ export function CashFlow({summary}:{summary:DashboardSummary}) {
   const [period,setPeriod]=useState<"month"|"six">("month");
   const [picked,setPicked]=useState<number>();
   const [width,setWidth]=useState(304);
-  const chart=selectTrend(period,summary.dailyTrend??[],summary.monthlyTrend??[],getYangonDateString());
+  const chart=selectTrend(period,summary.dailyTrend??[],summary.monthlyTrend??[],yangonToday());
   const selected=chart[Math.min(picked??chart.length-1,chart.length-1)];
   const index=Math.max(0,chart.indexOf(selected));
   const hasData=chart.some(x=>x.income>0||x.expenses>0);
