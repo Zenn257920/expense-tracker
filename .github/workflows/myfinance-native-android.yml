@@ -1,0 +1,45 @@
+name: MyFinance Native Android preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [native/android-preview]
+    paths: [mobile/**, .github/workflows/myfinance-native-android.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CI: 'true'
+      EXPO_NO_TELEMETRY: '1'
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK packages
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;35.0.0' 'cmake;3.22.1' 'ndk;27.1.12297006'
+      - run: npm ci
+      - run: npm run typecheck && npm test
+      - run: npx expo prebuild --no-install --platform android
+      - name: Build standalone preview APK (arm64, debug signing)
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon --max-workers=2 -PreactNativeArchitectures=arm64-v8a :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyFinance-native-Android-arm64-preview
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
